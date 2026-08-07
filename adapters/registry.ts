@@ -1,0 +1,2 @@
+import type { AgentAdapter } from './types.ts';
+export class AdapterRegistry { private readonly adapters = new Map<string, AgentAdapter>(); register(adapter: AgentAdapter): this { this.adapters.set(adapter.name, adapter); return this; } get(name: string): AgentAdapter { const adapter = this.adapters.get(name); if (!adapter) throw new Error(`Unknown adapter: ${name}`); return adapter; } names(): string[] { return [...this.adapters.keys()]; } }

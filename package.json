@@ -1,0 +1,26 @@
+{
+  "name": "takumi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first craftsmanship layer for coding agents.",
+  "type": "module",
+  "engines": { "node": ">=22.19.0" },
+  "bin": {
+    "takumi": "./cli/index.ts"
+  },
+  "pi": {
+    "extensions": ["./pi-extension/index.ts"]
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types cli/index.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "^0.84.1"
+  }
+}

@@ -1,0 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+export interface GovernanceContext { architecture: string; guardrails: string; }
+export async function loadGovernance(cwd = process.cwd()): Promise<GovernanceContext | undefined> { try { const [architecture, guardrails] = await Promise.all([readFile(join(cwd, 'ARCHITECTURE.md'), 'utf8'), readFile(join(cwd, 'VISION_GUARDRAILS.md'), 'utf8')]); return { architecture, guardrails }; } catch { return undefined; } }
+export function governancePrompt(context?: GovernanceContext): string { if (!context) return 'Governance documents are missing. Do not implement until ARCHITECTURE.md and VISION_GUARDRAILS.md are provisioned.'; return `Read these project governance documents before implementation. Begin with explicit alignment.\n\nARCHITECTURE.md:\n${context.architecture}\n\nVISION_GUARDRAILS.md:\n${context.guardrails}\n\nRequired before implementation tools:\nArchitecture alignment: which boundary owns this change and why?\nVision alignment: how does this improve engineering judgment rather than optimize code generation?`; }

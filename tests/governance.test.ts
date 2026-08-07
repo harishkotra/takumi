@@ -1,0 +1,2 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { governancePrompt, loadGovernance } from '../core/governance.ts';
+test('governance context is loaded and required in harness-neutral prompts', async () => { const context = await loadGovernance(process.cwd()); assert.ok(context?.architecture.includes('Takumi Architecture')); const prompt = governancePrompt(context); assert.match(prompt, /Architecture alignment/); assert.match(prompt, /Vision alignment/); });
