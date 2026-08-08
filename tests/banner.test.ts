@@ -1,0 +1,2 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { TAKUMI_BANNER, printTakumiBanner } from '../cli/banner.ts';
+test('Takumi banner is large, branded, and printable', () => { const output: string[] = []; printTakumiBanner(text => output.push(text)); assert.equal(output[0], TAKUMI_BANNER); assert.match(TAKUMI_BANNER, /TAKUMI/); assert.match(TAKUMI_BANNER, /Engineering craftsmanship/); assert.ok(TAKUMI_BANNER.split('\n').length >= 7); });

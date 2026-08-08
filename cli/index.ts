@@ -15,7 +15,9 @@ import { deleteLocalData, exportLocalData } from '../storage/data-management.ts'
 import { Takumi } from '../core/takumi.ts';
 import { CoachingEngine } from '../coaching/engine.ts';
 import { piLaunchArgs } from './pi-launcher.ts';
+import { printTakumiBanner } from './banner.ts';
 const [command, ...args] = process.argv.slice(2); const defaults = defaultConfig();
+printTakumiBanner();
 async function loadConfig() { try { return { ...defaults, ...JSON.parse(await readFile(resolve(process.cwd(), '.takumi/config.json'), 'utf8')) }; } catch { return defaults; } }
 const config = await loadConfig(); const storage = config.storageBackend === 'sqlite' ? new SqliteStorage(resolve(config.storageDir, 'takumi.db')) : new JsonStorage(config.storageDir); const registry = new AdapterRegistry().register(new PiAdapter()).register(new OpenCodeAdapter());
 const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
