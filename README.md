@@ -130,11 +130,108 @@ The core remains harness-agnostic:
 
 Read the detailed design in [docs/V2.md](docs/V2.md), [docs/DecisionEngine.md](docs/DecisionEngine.md), [docs/PiExtension.md](docs/PiExtension.md), and [ARCHITECTURE.md](ARCHITECTURE.md).
 
+### Runtime architecture
+
+```mermaid
+flowchart TD
+  Developer[Developer] --> Launcher[Takumi CLI]
+  Launcher --> Pi[Pi TUI]
+  Launcher --> OpenCode[OpenCode adapter]
+  Pi --> Extension[Takumi Pi extension]
+  Extension --> Input[Input interception]
+  Input --> Decisions[Decision Engine]
+  Decisions --> Checkpoint[Developer checkpoint]
+  Checkpoint --> Agent[Harness agent]
+  Agent --> Evidence[Observable decisions and tool activity]
+  Evidence --> Profile[Engineering Profile]
+  Evidence --> Patterns[Pattern Recognition]
+  Patterns --> Debrief[Project Debrief]
+  Debrief --> Reflection[Explicit reflection]
+  Reflection --> Profile
+```
+
+### Request lifecycle
+
+```ts
+// Harness-neutral orchestration (core/takumi.ts)
+const profile = await profileService.load();
+const plan = coaching.plan(request, profile);
+const governance = await loadGovernance();
+const concepts = inferConcepts(request);
+
+await adapter.injectPrompt(
+  `${coaching.transform(request, plan)}\\n\\n${governancePrompt(governance)}`,
+);
+
+const response = await adapter.receiveResponse();
+await profileService.update(inferSignals(request, response.text, concepts));
+```
+
+Pi uses the same domain services through native lifecycle hooks. Its extension can ask questions in the TUI, inject context before an agent turn, block implementation tools until alignment is explained, and persist compact session evidence.
+
+## Technology stack
+
+| Area | Technology | Why |
+| --- | --- | --- |
+| Runtime | Node.js 22.19+ | Native TypeScript stripping and built-in SQLite support |
+| Language | TypeScript, strict mode | Explicit interfaces at every extension boundary |
+| Harness | Pi native extension, OpenCode CLI adapter | Reuse existing agent capabilities |
+| Persistence | JSON by default, SQLite optional | Local-first now; replaceable later |
+| CLI | Node.js process/child-process APIs | No framework or daemon required |
+| Testing | Node test runner and TypeScript checks | Fast, dependency-light verification |
+| CI | GitHub Actions | Reproducible typecheck and test verification |
+
+## Data model example
+
+Engineering decisions are deliberately richer than a prompt log:
+
+```ts
+const decision: EngineeringDecision = {
+  id: crypto.randomUUID(),
+  project: process.cwd(),
+  category: "security",
+  context: "Add authentication to the API",
+  optionsConsidered: ["Session-based auth", "JWT tokens", "OAuth/OIDC"],
+  selectedOption: "Session-based auth",
+  reasoning: "The browser client is first-party and needs revocation.",
+  tradeOffs: ["Requires server-side session storage"],
+  confidence: 0.7,
+  relatedConcepts: ["security", "architecture"],
+  status: "decided",
+  timestamp: new Date().toISOString(),
+};
+```
+
+The timeline, profile, telemetry, and latest debrief stay in `.takumi/`, which is intentionally ignored by Git.
+
 ## Extending Takumi
 
 Add a harness by implementing `AgentAdapter` in [adapters/types.ts](adapters/types.ts). Add a coaching intervention by implementing `CoachingStrategy`. Add a persistence backend by implementing `Storage`. None of these extension points should contain the learning policy itself.
 
 See [docs/AdapterGuide.md](docs/AdapterGuide.md), [docs/CoachingEngine.md](docs/CoachingEngine.md), and [examples/custom-strategy.ts](examples/custom-strategy.ts).
+
+### Forking and contributing
+
+```sh
+git clone https://github.com/harishkotra/takumi.git
+cd takumi
+npm install
+npm run typecheck
+npm test
+git switch -c feat/testing-coach
+```
+
+Before changing code, read [ARCHITECTURE.md](ARCHITECTURE.md) and [VISION_GUARDRAILS.md](VISION_GUARDRAILS.md). A useful contribution should name the engineering capability it develops, identify the owning module, and include a focused test.
+
+Good next contributions include:
+
+- A testing coach that asks for a failing example before implementation.
+- A security coach that turns threat-model choices into decision checkpoints.
+- Better outcome tracking that validates decisions against test and production evidence.
+- A custom Pi TUI panel for the decision timeline and profile trends.
+- A richer OpenCode integration with native tool-call governance.
+- Export/import migrations between JSON and SQLite.
+- Additional adapters for other coding harnesses without moving policy into adapter code.
 
 ## Development
 
@@ -158,3 +255,7 @@ Please read [docs/Contributing.md](docs/Contributing.md), [ARCHITECTURE.md](ARCH
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+Built by [Harish Kotra](https://harishkotra.me) · Explore more builds at [dailybuild.xyz](https://dailybuild.xyz).

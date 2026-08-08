@@ -5,6 +5,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+*.log
+.npm/
+.pnpm-store/
 
 # Local Takumi learning state (profiles, decisions, telemetry, exports)
 .takumi/
@@ -22,6 +25,11 @@ build/
 coverage/
 .cache/
 .tmp/
+.turbo/
+.parcel-cache/
+.eslintcache
+reports/
+storybook-static/
 *.tsbuildinfo
 
 # Environment and credentials
@@ -36,6 +44,8 @@ coverage/
 Thumbs.db
 .idea/
 .vscode/
+.history/
+*.code-workspace
 *.swp
 *.swo
 
